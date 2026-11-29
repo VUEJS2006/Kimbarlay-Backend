@@ -3617,6 +3617,256 @@ CREATE TABLE bookings (
 }
 ```
 
+
+
+<mark>CHECK IN NEW HERE</mark>
+
+## 11.1 SQL code of creating `check_in_requests` in database
+
+```sql
+CREATE TABLE check_in_requests (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    booking_id INT NOT NULL,
+    
+    seat_preference ENUM('WINDOW', 'AISLE', 'FRONT_ROW', 'SIT_TOGETHER', 'ANY') DEFAULT 'ANY',
+    remark TEXT NULL,
+
+    assigned_seat VARCHAR(50) NULL,
+    service_fee VARCHAR(100) NULL,
+    status ENUM('PENDING' , 'PROCESSING' , 'CONFIRMED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+    
+    requested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    processed_at TIMESTAMP NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+);
+```
+
+
+### GET /api/air_check_in/all
+
+- No payload required
+- For admin only
+
+#### Success Response
+
+```json
+{
+    "status": true,
+    "message": "All check-in-requests are here.",
+    "data": [
+        {
+            "id": 1,
+            "booking_id": 2,
+            "seat_preference": "WINDOW",
+            "remark": "Prefer window seat near front, traveling with 1 bag",
+            "assigned_seat": "14A",
+            "service_fee": "0",
+            "status": "CONFIRMED",
+            "requested_at": "2026-11-29T03:25:11.000Z",
+            "processed_at": null,
+            "updated_at": "2026-11-29T03:32:39.000Z"
+        },
+        {
+            "id": 1,
+            "booking_id": 1,
+            "seat_preference": "WINDOW",
+            "remark": "Prefer window seat near front, traveling with 1 bag",
+            "assigned_seat": "13A",
+            "service_fee": "0",
+            "status": "CONFIRMED",
+            "requested_at": "2026-11-29T03:25:11.000Z",
+            "processed_at": null,
+            "updated_at": "2026-11-29T03:32:39.000Z"
+        }
+    ]
+}
+```
+
+
+### GET /api/air_check_in/my
+
+- No payload required
+- For user 
+
+#### Success Response
+
+```json
+{
+    "status": true,
+    "message": "Your check-in-request is here.",
+    "data": [
+        {
+            "id": 1,
+            "booking_id": 2,
+            "seat_preference": "WINDOW",
+            "remark": "Prefer window seat near front, traveling with 1 bag",
+            "assigned_seat": "14A",
+            "service_fee": "0",
+            "status": "CONFIRMED",
+            "requested_at": "2026-11-29T03:25:11.000Z",
+            "processed_at": "2026-11-29T03:38:21.000Z",
+            "updated_at": "2026-11-29T03:38:21.000Z"
+        }
+    ]
+}
+```
+
+### POST /api/air_check_in/request
+
+- only `authenticated` user can use this route
+- `seat_preference` must be one of 'WINDOW', 'AISLE', 'FRONT_ROW', 'SIT_TOGETHER', 'ANY'
+
+#### Payload
+
+```json
+{
+  "booking_id": 2,
+  "seat_preference": "WINDOW",
+  "remark": "Prefer window seat near front, traveling with 1 bag"
+}
+```
+
+#### Success Response
+
+```json
+{
+    "status": true,
+    "message": "Check-in is successfully requested",
+    "data": {
+        "id": 1,
+        "booking_id": 2,
+        "seat_preference": "WINDOW",
+        "remark": "Prefer window seat near front, traveling with 1 bag",
+        "assigned_seat": null,
+        "service_fee": null,
+        "status": "PENDING",
+        "requested_at": "2026-11-29T03:25:11.000Z",
+        "processed_at": null,
+        "updated_at": "2026-11-29T03:25:11.000Z"
+    }
+}
+```
+
+#### Error Responses
+
+```json
+{
+    "status": false,
+    "message": "Your booking is already requested."
+}
+```
+```json
+{
+    "status": false,
+    "message": "Invalid booking_id [2] Or Not your booking : booking does not exit in database."
+}
+```
+```json
+{
+    "status": false,
+    "message": "booking_id and seat_preference are required"
+}
+```
+```json
+{
+    "status": false,
+    "message": "seat_preference must be one of WINDOW , AISLE , FRONT_ROW , SIT_TOGETHER , ANY: your seat_preference is : WINDO W"
+}
+```
+
+### PATCH /api/air_check_in/process
+
+- When only want to change `status` like from pending to confirmed
+- only `authenticated` and `admin` can use this route
+- `status` must be one of 'PENDING' , 'PROCESSING' , 'CONFIRMED', 'REJECTED'
+
+#### Payload
+
+```json
+{
+  "id": 1,
+  "assigned_seat": "14A",
+  "service_fee": 0,
+  "status": "CONFIRMED"
+}
+```
+
+#### Success Response
+
+```json
+{
+    "status": true,
+    "message": "check-in is processed successfully",
+    "data": [
+        {
+            "id": 1,
+            "booking_id": 2,
+            "seat_preference": "WINDOW",
+            "remark": "Prefer window seat near front, traveling with 1 bag",
+            "assigned_seat": "14A",
+            "service_fee": "0",
+            "status": "CONFIRMED",
+            "requested_at": "2026-11-29T03:25:11.000Z",
+            "processed_at": "2026-11-29T03:38:21.000Z",
+            "updated_at": "2026-11-29T03:38:21.000Z"
+        }
+    ]
+}
+```
+
+#### Error Responses
+
+```json
+{
+    "status": false,
+    "message": "id and status are required"
+}
+```
+```json
+{
+    "status": false,
+    "message": "Invalid id [5] : request does not exit in database."
+}
+```
+```json
+{
+    "status": false,
+    "message": "Invalid status. Allowed values: PENDING , PROCESSING , CONFIRMED , REJECTED"
+}
+```
+
+### DELETE /api/bookings/:id
+
+- `:id` is the id of the booking you want to delete
+- only `authenticated` user can use this route
+
+#### Example route
+
+```text
+/api/bookings/3
+```
+
+#### Success Response
+
+```json
+{
+    "status": true,
+    "message": "Booking deleted successfully"
+}
+```
+
+#### Error Response
+
+```json
+{
+    "message": "Booking not found"
+}
+```
+
+
+
 ## 12. SQL code of creating `faqs` in database
 
 ```sql
