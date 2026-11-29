@@ -23,6 +23,7 @@ import cookieParser from "cookie-parser";
 import authRouter from "./router/authRouter.js"
 import trustCardsRouter from "./router/trustCardsRouter.js";
 import bookingRouter from "./router/bookingRouter.js";
+import airCheckInRouter from "./router/airCheckInRouter.js";
 import faqsRouter from "./router/faqsRouter.js";
 import guideTouter from "./router/hotelGuideRouter.js"
 import guideRouter from "./router/guideRouter.js"
@@ -141,6 +142,7 @@ app.use("/api", expressReportItemsRouter)
 app.use("/api", authRouter)
 app.use("/api", trustCardsRouter)
 app.use("/api", bookingRouter)
+app.use("/api", airCheckInRouter)
 app.use("/api", faqsRouter)
 app.use("/api", guideTouter)
 app.use("/api", guideRouter)
