@@ -1,5 +1,5 @@
-import db from "../config/db.js"
-import { asyncHandel } from "../middleware/asyncMiddleware.js"
+import db from "../../config/db.js"
+import { asyncHandel } from "../../middleware/asyncMiddleware.js"
 
 
 export const domesticCarBooking = asyncHandel(async (req, res) => {
