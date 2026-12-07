@@ -111,6 +111,15 @@ import sportCTARouter from "./router/ticket/sportSectionCTARouter.js";
 import sportBadgeRouter from "./router/ticket/sportBadgeRouter.js";
 import insuranceFourStepsRouter from "./router/TravelRouter/insuranceFourStepsRouter.js";
 
+// Car
+import domesticCarRouter from "./router/car/domesticCar.route.js";
+import domesticCarSectionRouter from "./router/car/overseaCarSection.route.js";
+import domesticServiceSectionRouter from "./router/car//overseaServiceSection.route.js";
+import overseaCarPackageRouter from "./router/car/overseaCarPackage.route.js";
+import overseaServiceRouter from "./router/car/overseaService.route.js";
+import overseaContentRouter from "./router/car/overseaContent.route.js";
+import overseaBadgeRouter from "./router/car/overseaBadge.route.js";
+
 const app = express();
 
 
@@ -233,6 +242,16 @@ app.use('/api', sportServiceRouter)
 app.use('/api', sportSectionRouter)
 app.use('/api', sportCTARouter)
 app.use('/api', sportBadgeRouter)
+
+
+// Car
+app.use('/api', domesticCarRouter)
+app.use('/api', domesticCarSectionRouter)
+app.use('/api', domesticServiceSectionRouter)
+app.use('/api', overseaCarPackageRouter)
+app.use('/api', overseaServiceRouter)
+app.use('/api', overseaContentRouter)
+app.use('/api', overseaBadgeRouter)
 
 
 app.get("/", (req, res) => {
